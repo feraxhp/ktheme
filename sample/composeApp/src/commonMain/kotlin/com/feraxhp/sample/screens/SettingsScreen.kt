@@ -29,8 +29,6 @@ class SettingsScreen : Screen {
 
     @Composable
     override fun Content() {
-        val dts = LocalThemeSettings.currentOrThrow
-
         Scaffold(
             topBar = {},
             content = { localValues ->

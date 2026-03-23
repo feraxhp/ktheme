@@ -4,19 +4,24 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.feraxhp.ktheme.internal.toAmoled
+import com.feraxhp.ktheme.settings.ThemeSettings
 import com.materialkolor.DynamicMaterialTheme
 import com.materialkolor.rememberDynamicMaterialThemeState
+import kotlinx.coroutines.flow.MutableStateFlow
 
-val LocalThemeIsDark = compositionLocalOf { mutableStateOf(true) }
-val LocalThemeSettings = compositionLocalOf<DynamicThemeSettings?> { null }
-
+val LocalThemeIsDark = staticCompositionLocalOf { mutableStateOf(true) }
+val LocalThemeSettings = staticCompositionLocalOf<DynamicThemeSettings> {
+    error("No se detectó DynamicThemeSettings. Asegúrate de envolver tu contenido en DynamicTheme { ... }")
+}
 @Composable
 fun DynamicTheme(
     baseColor: Int? = null,

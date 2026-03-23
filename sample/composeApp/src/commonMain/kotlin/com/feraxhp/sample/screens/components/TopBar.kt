@@ -43,7 +43,7 @@ fun TopBar(modifier: Modifier = Modifier) = Row(
 ) {
     var isDark by LocalThemeIsDark.current
     val uriHandler = LocalUriHandler.current
-    val dts = LocalThemeSettings.currentOrThrow
+    val dts = LocalThemeSettings.current
 
     TextButton(
         modifier = Modifier.wrapContentWidth(),
