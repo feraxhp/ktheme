@@ -1,7 +1,9 @@
 package com.feraxhp.ktheme
 
+
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.*
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -13,6 +15,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.feraxhp.ktheme.internal.toAmoled
 import com.materialkolor.DynamicMaterialTheme
 import com.materialkolor.rememberDynamicMaterialThemeState
+
 
 val LocalThemeIsDark = staticCompositionLocalOf { mutableStateOf(true) }
 val LocalThemeSettings = staticCompositionLocalOf<DynamicThemeSettings> {
@@ -80,6 +83,7 @@ fun DynamicTheme(
         )
     }
 }
+
 
 @Composable
 internal expect fun SystemAppearance(isDark: Boolean)

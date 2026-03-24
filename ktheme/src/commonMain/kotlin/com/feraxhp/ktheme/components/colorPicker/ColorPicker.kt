@@ -6,12 +6,24 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,16 +34,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.feraxhp.ktheme.LocalThemeSettings
 import com.feraxhp.ktheme.icons.ThemeIcons
 import com.feraxhp.ktheme.icons.theme.Palette
-import com.github.skydoves.colorpicker.compose.*
+import com.github.skydoves.colorpicker.compose.AlphaSlider
+import com.github.skydoves.colorpicker.compose.AlphaTile
+import com.github.skydoves.colorpicker.compose.BrightnessSlider
+import com.github.skydoves.colorpicker.compose.ColorEnvelope
+import com.github.skydoves.colorpicker.compose.ColorPickerController
+import com.github.skydoves.colorpicker.compose.HsvColorPicker
+import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 
 
 @Composable
 fun ColorPicker(
     modifier: Modifier = Modifier,
-    initialColor: Color = Color.Red,
+    initialColor: Color = Color.Transparent,
     onColorChange: (Color) -> Unit
 ) {
     var openColorPicker by remember { mutableStateOf(false) }
@@ -65,7 +82,6 @@ fun ColorPicker(
 
 @Composable
 fun ColorPickerPopUp(
-    modifier:  Modifier = Modifier,
     onDismissRequest: () -> Unit = {},
     initialColor: Color,
     onColorChange: (Color) -> Unit,
@@ -88,7 +104,7 @@ fun ColorPickerPopUp(
                     interactionSource = null,
                     indication = null,
                     onClick = onDismissRequest
-                ) //.background(Color.Magenta)
+                )
                 Spacer(close)
                 Box(
                     contentAlignment = Alignment.Center,
@@ -124,9 +140,6 @@ fun ColorPickerPopUp(
                                     .size(80.dp)
                                     .clip(MaterialTheme.shapes.small),
                                 controller = controller,
-                                onColorChange = {
-                                    initialColor = it
-                                }
                             )
                             Spacer(Modifier.width(8.dp))
                             Column {
@@ -150,5 +163,21 @@ fun ColorPickerPopUp(
                 Spacer(close)
             }
         }
+    }
+}
+
+@Composable
+fun EditColor(
+    modifier:  Modifier = Modifier,
+    controller: ColorPickerController
+){
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ){
+        AlphaTile(
+            modifier = Modifier.fillMaxSize(),
+            controller = controller
+        )
     }
 }

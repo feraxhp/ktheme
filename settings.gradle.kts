@@ -7,7 +7,7 @@ pluginManagement {
               	includeGroupByRegex("com\\.android.*")
               	includeGroupByRegex("com\\.google.*")
               	includeGroupByRegex("androidx.*")
-                includeGroupByRegex("android.*")
+              	includeGroupByRegex("android.*")
             }
         }
         gradlePluginPortal()
@@ -22,15 +22,15 @@ dependencyResolutionManagement {
               	includeGroupByRegex("com\\.android.*")
               	includeGroupByRegex("com\\.google.*")
               	includeGroupByRegex("androidx.*")
-                includeGroupByRegex("android.*")
+              	includeGroupByRegex("android.*")
             }
         }
         mavenCentral()
-        maven("https://maven.pkg.jetbrains.space/kotlin/p/wasm/experimental")
-        maven("https://maven.pkg.jetbrains.space/public/p/ktor/eap")
     }
 }
-
-include(":sample:composeApp")
 include(":ktheme")
+include(":sample:sharedUI")
+include(":sample:androidApp")
+include(":sample:desktopApp")
+include(":sample:webApp")
 

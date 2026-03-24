@@ -13,14 +13,14 @@ fun SeedColorPicker(
     modifier: Modifier = Modifier
 ){
     val dts = LocalThemeSettings.current
-    val dynamic by dts!!.useDynamicColor.collectAsState()
+    val dynamic by dts.useDynamicColor.collectAsState()
 
     ColorPicker(
         modifier = modifier,
         initialColor = MaterialTheme.colorScheme.primary,
         onColorChange = {
-            if (dynamic) dts!!.setUseDynamicColor(false)
-            dts!!.setSeedColor(it)
+            if (dynamic) dts.setUseDynamicColor(false)
+            dts.setSeedColor(it)
         }
     )
 }
