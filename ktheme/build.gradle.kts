@@ -102,7 +102,7 @@ kotlin {
 
 android {
     namespace = "com.feraxhp.ktheme"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         minSdk = 26

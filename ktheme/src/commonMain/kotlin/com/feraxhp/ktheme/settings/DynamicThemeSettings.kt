@@ -1,6 +1,7 @@
 package com.feraxhp.ktheme
 
 import androidx.compose.ui.graphics.Color
+import com.feraxhp.ktheme.settings.Spec
 import com.feraxhp.ktheme.settings.ThemeSettings
 import com.feraxhp.ktheme.settings.Tsettings
 import com.russhwolf.settings.Settings
@@ -20,13 +21,15 @@ class DynamicThemeSettings(
     val seedColor get() = get<Color>(ThemeSettings.seedColor)
     val secondary get() = get<Color?>(ThemeSettings.secondary)
     val tertiary get() = get<Color?>(ThemeSettings.tertiary)
+    val neutral get() = get<Color?>(ThemeSettings.neutral)
+    val neutralVariant get() = get<Color?>(ThemeSettings.neutralVariant)
     val error get() = get<Color?>(ThemeSettings.error)
     val theme get() = get<Boolean?>(ThemeSettings.theme)
     val useDynamicColor get() = get<Boolean>(ThemeSettings.useDynamicColor)
     val useAmoled get() = get<Boolean>(ThemeSettings.useAmoled)
     val style get() = get<PaletteStyles>(ThemeSettings.style)
     val contrastLevel get() = get<Double>(ThemeSettings.contrastLevel)
-    val extendedFidelity get() = get<Boolean>(ThemeSettings.extendedFidelity)
+    val colorSpec get() = get<Spec>(ThemeSettings.contrastLevel)
     val hasAnimation get() = get<Boolean>(ThemeSettings.hasAnimation)
 
     init {
@@ -72,12 +75,14 @@ class DynamicThemeSettings(
     fun setSeedColor(value: Color, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.seedColor, value, onComplete) }
     fun setSecondaryColor(value: Color?, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.secondary, value, onComplete) }
     fun setTertiaryColor(value: Color?, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.tertiary, value, onComplete) }
+    fun setNeutralColor(value: Color?, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.neutral, value, onComplete) }
+    fun setNeutralVariantColor(value: Color?, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.neutralVariant, value, onComplete) }
     fun setErrorColor(value: Color?, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.error, value, onComplete) }
     fun setTheme(value: Boolean?, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.theme, value, onComplete) }
     fun setUseDynamicColor(value: Boolean, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.useDynamicColor, value, onComplete) }
     fun setUseAmoled(value: Boolean, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.useAmoled, value, onComplete) }
     fun setStyle(value: PaletteStyles, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.style, value, onComplete) }
     fun setContrastLevel(value: Double, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.contrastLevel, value, onComplete) }
-    fun setExtendedFidelity(value: Boolean, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.extendedFidelity, value, onComplete) }
+    fun setColorSpec(value: Spec, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.spec, onComplete) }
     fun setHasAnimation(value: Boolean, onComplete: () -> Unit = {}) { this.updateConfig(ThemeSettings.hasAnimation, value, onComplete) }
 }

@@ -103,11 +103,11 @@ kotlin {
 
 android {
     namespace = "com.feraxhp.sample"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 35
 
         applicationId = "com.feraxhp.sample.androidApp"
         versionCode = 1
