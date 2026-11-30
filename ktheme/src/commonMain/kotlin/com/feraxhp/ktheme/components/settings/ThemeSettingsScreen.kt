@@ -9,12 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
@@ -51,6 +51,8 @@ import com.feraxhp.ktheme.icons.ThemeIcons
 
 /**
  * Dedicated Material 3 Expressive screen containing controls for every setting in [DynamicThemeSettings].
+ *
+ * Keeps [ThemePreviewCard] pinned at the top while only the configuration list scrolls vertically.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,8 +104,7 @@ fun ThemeSettingsScreen(
         ThemeSettingsContent(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState()),
+                .padding(innerPadding),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             showPreview = showPreview,
             settings = settings,
@@ -113,7 +114,7 @@ fun ThemeSettingsScreen(
 }
 
 /**
- * Scroll-agnostic settings body used by [ThemeSettingsScreen] and modal sheets.
+ * Settings body with a static [ThemePreviewCard] header and independently scrolling configuration groups.
  */
 @Composable
 fun ThemeSettingsContent(
@@ -123,24 +124,42 @@ fun ThemeSettingsContent(
     settings: DynamicThemeSettings = LocalThemeSettings.current,
     strings: ThemeSettingsStrings = LocalThemeSettingsStrings.current,
 ) {
-    Box(
+    val scrollState = rememberScrollState()
+
+    Column(
         modifier = modifier.fillMaxWidth(),
-        contentAlignment = Alignment.TopCenter,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 680.dp)
-                .fillMaxWidth()
-                .padding(contentPadding),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            if (showPreview) {
+        if (showPreview) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 680.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 8.dp),
+            ) {
                 ThemePreviewCard(
                     settings = settings,
                     strings = strings,
                 )
+                Spacer(Modifier.height(10.dp))
+                if (scrollState.value > 0) {
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                    )
+                }
             }
+        }
 
+        Column(
+            modifier = Modifier
+                .widthIn(max = 680.dp)
+                .weight(1f, fill = false)
+                .fillMaxWidth()
+                .verticalScroll(scrollState)
+                .padding(contentPadding),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
             ExpressiveSettingGroup(title = strings.sectionAppearance) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
