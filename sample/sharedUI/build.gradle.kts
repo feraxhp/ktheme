@@ -27,6 +27,7 @@ kotlin {
             api(libs.compose.ui)
             api(libs.material3)
             api(libs.compose.foundation)
+            implementation(libs.navigationevent.compose)
             implementation(project(":ktheme"))
         }
     }

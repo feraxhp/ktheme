@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
-            android:icon="@android:mipmap/sym_def_app_icon"
-            android:label="sample"
-            android:theme="@android:style/Theme.Material.NoActionBar">
+        android:icon="@android:mipmap/sym_def_app_icon"
+        android:label="sample"
+        android:enableOnBackInvokedCallback="true"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        tools:targetApi="tiramisu">
         <activity
             android:name="sample.app.AppActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
