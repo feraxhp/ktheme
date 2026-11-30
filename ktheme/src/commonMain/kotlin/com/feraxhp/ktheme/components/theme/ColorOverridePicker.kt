@@ -41,8 +41,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.core.animateFloatAsState
 
-import com.github.skydoves.colorpicker.compose.rememberColorPickerController
-
 import com.feraxhp.ktheme.components.common.expressiveGroupItemShape
 import com.feraxhp.ktheme.components.common.ExpressiveOuterCorner
 import com.feraxhp.ktheme.components.common.ExpressiveSettingRow
@@ -71,7 +69,6 @@ fun ColorRoleOverrideRow(
     shape: RoundedCornerShape = RoundedCornerShape(ExpressiveOuterCorner),
     strings: ThemeSettingsStrings = LocalThemeSettingsStrings.current,
 ) {
-    val controller = rememberColorPickerController()
     var openPicker by remember { mutableStateOf(false) }
     val isCustom = overrideColor != null
     val displayedColor = overrideColor ?: effectiveColor
@@ -138,9 +135,9 @@ fun ColorRoleOverrideRow(
         onDismissRequest = { openPicker = false },
         initialColor = displayedColor,
         onColorChange = { onColorChange(it) },
-        controller = controller,
         title = title,
         confirmLabel = strings.closeAction,
+        showAlpha = false,
     )
 }
 

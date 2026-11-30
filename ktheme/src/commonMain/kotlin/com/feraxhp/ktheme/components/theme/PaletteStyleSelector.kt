@@ -1,6 +1,5 @@
 package com.feraxhp.ktheme.components.theme
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,16 +34,18 @@ import com.materialkolor.rememberDynamicColorScheme
 import com.feraxhp.ktheme.components.common.ExpressiveOuterCorner
 import com.feraxhp.ktheme.settings.LocalThemeSettingsStrings
 import com.feraxhp.ktheme.settings.ThemeSettingsStrings
+import com.feraxhp.ktheme.LocalDynamicColorSupported
 import com.feraxhp.ktheme.DynamicThemeSettings
 import com.feraxhp.ktheme.LocalThemeSettings
 import com.feraxhp.ktheme.LocalThemeIsDark
+import com.feraxhp.ktheme.getColorScheme
 import com.feraxhp.ktheme.PaletteStyles
 
 
 /**
  * Expressive palette-style selector rendering a live 3-color preview cluster for each [PaletteStyles].
  */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PaletteStyleSelector(
     modifier: Modifier = Modifier,
@@ -54,8 +55,16 @@ fun PaletteStyleSelector(
 ) {
     val activeStyle by settings.style.collectAsState()
     val seedColor by settings.seedColor.collectAsState()
+    val useDynamicColor by settings.useDynamicColor.collectAsState()
     val colorSpec by settings.colorSpec.collectAsState()
     val isDark by LocalThemeIsDark.current
+
+    val dynamicScheme = if (useDynamicColor && LocalDynamicColorSupported.current) {
+        getColorScheme(isDark)
+    } else {
+        null
+    }
+    val effectiveSeed = dynamicScheme?.primary ?: seedColor
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -84,7 +93,7 @@ fun PaletteStyleSelector(
             ) {
                 PaletteStyles.entries.forEach { paletteStyle ->
                     val previewScheme = rememberDynamicColorScheme(
-                        seedColor   = seedColor,
+                        seedColor   = effectiveSeed,
                         isDark      = isDark,
                         style       = paletteStyle.paletteStyle,
                         specVersion = colorSpec.spec,

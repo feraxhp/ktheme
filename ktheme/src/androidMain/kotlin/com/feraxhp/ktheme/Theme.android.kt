@@ -1,6 +1,8 @@
 package com.feraxhp.ktheme
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Color
 import android.os.Build
 
@@ -18,10 +20,12 @@ import androidx.core.view.WindowCompat
 @Composable
 internal actual fun SystemAppearance(isDark: Boolean) {
     val view = LocalView.current
+    if (view.isInEditMode) return
+
     val systemBarColor = Color.TRANSPARENT
 
     LaunchedEffect(!isDark) {
-        val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
+        val window = view.context.findActivity()?.window ?: return@LaunchedEffect
         WindowCompat.setDecorFitsSystemWindows(window, false)
         @Suppress("DEPRECATION")
         window.statusBarColor = systemBarColor
@@ -43,3 +47,9 @@ internal actual fun getColorScheme(isDark: Boolean): ColorScheme? {
 
 @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
 actual fun isDynamicColorSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity       -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else              -> null
+}

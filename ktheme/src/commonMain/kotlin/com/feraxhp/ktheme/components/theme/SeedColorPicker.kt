@@ -1,6 +1,5 @@
 package com.feraxhp.ktheme.components.theme
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.FlowRow
@@ -30,8 +29,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-
-import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 
 import com.feraxhp.ktheme.components.colorPicker.ColorPickerPopUp
 import com.feraxhp.ktheme.components.colorPicker.toHexString
@@ -67,10 +64,13 @@ fun SeedColorPicker(
     settings: DynamicThemeSettings = LocalThemeSettings.current,
 ) {
     val dynamic by settings.useDynamicColor.collectAsState()
+    val seedColor by settings.seedColor.collectAsState()
+    val dynamicActive = dynamic && LocalDynamicColorSupported.current
 
     ColorPicker(
         modifier = modifier,
-        initialColor = MaterialTheme.colorScheme.primary,
+        initialColor = if (dynamicActive) MaterialTheme.colorScheme.primary else seedColor,
+        showAlpha = false,
         onColorChange = { color ->
             if (dynamic) settings.setUseDynamicColor(false)
             settings.setSeedColor(color)
@@ -82,7 +82,7 @@ fun SeedColorPicker(
  * Expressive seed-color selector combining curated tonal swatches, a live hex pill,
  * and a custom HSV color picker dialog.
  */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SeedColorSelector(
     modifier: Modifier = Modifier,
@@ -94,7 +94,6 @@ fun SeedColorSelector(
     val seedColor by settings.seedColor.collectAsState()
     val useDynamicColor by settings.useDynamicColor.collectAsState()
     val dynamicActive = useDynamicColor && LocalDynamicColorSupported.current
-    val controller = rememberColorPickerController()
     var openCustomPicker by remember { mutableStateOf(false) }
 
     val selectSeed: (Color) -> Unit = { color ->
@@ -181,8 +180,8 @@ fun SeedColorSelector(
         onDismissRequest = { openCustomPicker = false },
         initialColor = if (dynamicActive) MaterialTheme.colorScheme.primary else seedColor,
         onColorChange = selectSeed,
-        controller = controller,
         title = strings.seedColorTitle,
         confirmLabel = strings.closeAction,
+        showAlpha = false,
     )
 }

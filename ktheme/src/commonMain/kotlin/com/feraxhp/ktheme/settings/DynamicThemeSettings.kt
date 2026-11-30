@@ -96,19 +96,30 @@ class DynamicThemeSettings(
      * Resets every persisted theme setting back to its library default.
      */
     fun resetToDefaults(onComplete: () -> Unit = {}) {
-        setSeedColor(defaultSeedColor)
-        setSecondaryColor(null)
-        setTertiaryColor(null)
-        setNeutralColor(null)
-        setNeutralVariantColor(null)
-        setErrorColor(null)
-        setTheme(null)
-        setUseDynamicColor(true)
-        setUseAmoled(false)
-        setStyle(PaletteStyles.TonalSpot)
-        setContrastLevel(Contrast.Default.value)
-        setColorSpec(Spec.Default)
-        setHasAnimation(true, onComplete)
+        val updates: List<Pair<SettingKey<*>, Any?>> = listOf(
+            SettingKey.seedColor       to defaultSeedColor,
+            SettingKey.secondary       to null,
+            SettingKey.tertiary        to null,
+            SettingKey.neutral         to null,
+            SettingKey.neutralVariant  to null,
+            SettingKey.error           to null,
+            SettingKey.theme           to null,
+            SettingKey.useDynamicColor to true,
+            SettingKey.useAmoled       to false,
+            SettingKey.style           to PaletteStyles.TonalSpot,
+            SettingKey.contrastLevel   to Contrast.Default.value,
+            SettingKey.spec            to Spec.Default,
+            SettingKey.hasAnimation    to true,
+        )
+
+        @Suppress("UNCHECKED_CAST")
+        updates.forEach { (key, value) ->
+            (_settings.getFlow(key as SettingKey<Any?>)).value = value
+        }
+
+        scope.launch {
+            updates.forEach { (key, value) -> persistConfig(key, value) }
+        }.invokeOnCompletion { onComplete() }
     }
 
     private inline fun <reified T> updateConfig(
@@ -120,18 +131,22 @@ class DynamicThemeSettings(
         flow.value = value
 
         scope.launch {
-            val key = setting.key
-            if (value == null) {
-                settings.remove(key)
-                return@launch
-            }
-            when (setting.type) {
-                SavableTypes.BOOLEAN   -> settings.putBoolean(key, value as Boolean)
-                SavableTypes.STRING    -> settings.putString(key, (value as Enum<*>).name)
-                SavableTypes.DOUBLE    -> settings.putDouble(key, value as Double)
-                SavableTypes.INT_COLOR -> settings.putInt(key, (value as Color).toArgb())
-            }
+            persistConfig(setting, value)
         }.invokeOnCompletion { onComplete() }
+    }
+
+    private fun persistConfig(setting: SettingKey<*>, value: Any?) {
+        val key = setting.key
+        if (value == null) {
+            settings.remove(key)
+            return
+        }
+        when (setting.type) {
+            SavableTypes.BOOLEAN   -> settings.putBoolean(key, value as Boolean)
+            SavableTypes.STRING    -> settings.putString(key, (value as Enum<*>).name)
+            SavableTypes.DOUBLE    -> settings.putDouble(key, value as Double)
+            SavableTypes.INT_COLOR -> settings.putInt(key, (value as Color).toArgb())
+        }
     }
 
     private fun normalizeSeedColor(baseColor: Int?): Color {

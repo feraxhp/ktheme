@@ -21,8 +21,6 @@ import androidx.compose.runtime.remember
 import com.materialkolor.rememberDynamicMaterialThemeState
 import com.materialkolor.DynamicMaterialTheme
 
-import com.feraxhp.ktheme.internal.toAmoled
-
 
 val LocalThemeIsDark           = staticCompositionLocalOf { mutableStateOf(true) }
 val LocalDynamicColorSupported = staticCompositionLocalOf { false }
@@ -64,20 +62,17 @@ fun DynamicTheme(
     val dynamicSupported = isDynamicColorSupported()
 
     val androidScheme = if (useDynamicColor && dynamicSupported) getColorScheme(isDarkState.value) else null
-    val modifiedScheme: ColorScheme? =
-        if (useAmoled && androidScheme != null && isDarkState.value) toAmoled(androidScheme)
-        else androidScheme
 
     val dynamicThemeState = rememberDynamicMaterialThemeState(
-        seedColor      = modifiedScheme?.primary ?: seedColor,
+        seedColor      = androidScheme?.primary ?: seedColor,
         isDark         = isDarkState.value,
         isAmoled       = useAmoled,
-        primary        = modifiedScheme?.primary,
-        secondary      = modifiedScheme?.secondary ?: secondary,
-        tertiary       = modifiedScheme?.tertiary ?: tertiary,
+        primary        = androidScheme?.primary,
+        secondary      = secondary ?: androidScheme?.secondary,
+        tertiary       = tertiary ?: androidScheme?.tertiary,
         neutral        = neutral,
         neutralVariant = neutralVariant,
-        error          = modifiedScheme?.error ?: error,
+        error          = error ?: androidScheme?.error,
         style          = style.paletteStyle,
         contrastLevel  = contrastLevel,
         specVersion    = spec.spec,

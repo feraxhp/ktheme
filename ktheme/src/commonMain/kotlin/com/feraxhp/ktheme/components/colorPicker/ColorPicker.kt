@@ -63,10 +63,10 @@ fun ColorPicker(
     modifier: Modifier = Modifier,
     initialColor: Color = Color.Transparent,
     enabled: Boolean = true,
+    showAlpha: Boolean = true,
     onColorChange: (Color) -> Unit,
 ) {
     var openColorPicker by remember { mutableStateOf(false) }
-    val controller = rememberColorPickerController()
 
     IconButton(
         modifier = modifier.sizeIn(minWidth = 24.dp, minHeight = 24.dp),
@@ -83,9 +83,9 @@ fun ColorPicker(
     ColorPickerPopUp(
         onDismissRequest = { openColorPicker = false },
         openDialog = openColorPicker,
-        controller = controller,
         onColorChange = onColorChange,
         initialColor = initialColor,
+        showAlpha = showAlpha,
     )
 }
 
@@ -100,13 +100,15 @@ fun ColorPickerPopUp(
     initialColor: Color,
     onColorChange: (Color) -> Unit,
     openDialog: Boolean,
-    controller: ColorPickerController,
+    controller: ColorPickerController? = null,
     title: String = "Pick Color",
     confirmLabel: String = "Done",
+    showAlpha: Boolean = true,
 ) {
     if (!openDialog) return
 
-    var currentColor by remember(initialColor) { mutableStateOf(initialColor) }
+    val activeController = controller ?: rememberColorPickerController()
+    var currentColor by remember(initialColor, openDialog) { mutableStateOf(initialColor) }
 
     Dialog(onDismissRequest = onDismissRequest) {
         AnimatedVisibility(
@@ -168,47 +170,53 @@ fun ColorPickerPopUp(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        controller = controller,
+                        controller = activeController,
                         initialColor = initialColor,
-                        onColorChanged = { envelope: ColorEnvelope ->
-                            currentColor = envelope.color
-                            onColorChange(envelope.color)
+                        onColorChanged = { (color, _, fromUser): ColorEnvelope ->
+                            if (fromUser) {
+                                currentColor = color
+                                onColorChange(color)
+                            }
                         },
                     )
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(76.dp),
+                            .height(if (showAlpha) 76.dp else 52.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         EditColor(
                             modifier = Modifier
-                                .size(76.dp)
-                                .clip(RoundedCornerShape(18.dp))
+                                .size(if (showAlpha) 76.dp else 52.dp)
+                                .clip(RoundedCornerShape(if (showAlpha) 18.dp else 14.dp))
                                 .border(
                                     width = 1.dp,
                                     color = MaterialTheme.colorScheme.outlineVariant,
-                                    shape = RoundedCornerShape(18.dp),
+                                    shape = RoundedCornerShape(if (showAlpha) 18.dp else 14.dp),
                                 ),
-                            controller = controller,
+                            controller = activeController,
                         )
                         Spacer(Modifier.width(12.dp))
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            AlphaSlider(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(34.dp),
-                                controller = controller,
-                            )
+                            if (showAlpha) {
+                                AlphaSlider(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(34.dp),
+                                    controller = activeController,
+                                    initialColor = initialColor,
+                                )
+                            }
                             BrightnessSlider(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(34.dp),
-                                controller = controller,
+                                controller = activeController,
+                                initialColor = initialColor,
                             )
                         }
                     }

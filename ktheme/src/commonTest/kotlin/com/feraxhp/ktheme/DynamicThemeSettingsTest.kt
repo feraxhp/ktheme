@@ -78,16 +78,21 @@ class DynamicThemeSettingsTest {
         settings.setHasAnimation(false)
         settings.setTheme(false)
 
-        settings.resetToDefaults()
+        var completed = false
+        settings.resetToDefaults { completed = true }
 
+        val restored = DynamicThemeSettings(newScope())
+        assertEquals(true, completed)
         assertEquals(DEFAULT_SEED_COLOR.toArgb(), settings.seedColor.value.toArgb())
+        assertEquals(DEFAULT_SEED_COLOR.toArgb(), restored.seedColor.value.toArgb())
         assertNull(settings.tertiary.value)
-        assertEquals(PaletteStyles.TonalSpot, settings.style.value)
-        assertEquals(Spec.Default, settings.colorSpec.value)
-        assertEquals(Contrast.Default.value, settings.contrastLevel.value)
-        assertEquals(false, settings.useAmoled.value)
-        assertEquals(true, settings.hasAnimation.value)
-        assertNull(settings.theme.value)
+        assertNull(restored.tertiary.value)
+        assertEquals(PaletteStyles.TonalSpot, restored.style.value)
+        assertEquals(Spec.Default, restored.colorSpec.value)
+        assertEquals(Contrast.Default.value, restored.contrastLevel.value)
+        assertEquals(false, restored.useAmoled.value)
+        assertEquals(true, restored.hasAnimation.value)
+        assertNull(restored.theme.value)
     }
 
     @Test
