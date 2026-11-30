@@ -17,7 +17,7 @@ jobs:
     uses: feraxhp/kactions/.github/workflows/pages.yml@v1.0.0
     with:
       platform: 'Wasm'
-      module: ':sample:composeApp'
+      module: ':sample:webApp'
 
 
 # See LICENCE in the project root
