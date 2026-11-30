@@ -1,5 +1,6 @@
 package com.feraxhp.ktheme.components.settings
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -22,9 +25,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 
@@ -116,6 +123,7 @@ fun ThemeSettingsScreen(
 /**
  * Settings body with a static [ThemePreviewCard] header and independently scrolling configuration groups.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ThemeSettingsContent(
     modifier: Modifier = Modifier,
@@ -125,115 +133,133 @@ fun ThemeSettingsContent(
     strings: ThemeSettingsStrings = LocalThemeSettingsStrings.current,
 ) {
     val scrollState = rememberScrollState()
+    val isScrolled by remember { derivedStateOf { scrollState.value > 0 } }
+    val dividerAlpha by animateFloatAsState(
+        targetValue = if (isScrolled) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+    )
 
-    Column(
+    BoxWithConstraints(
         modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        contentAlignment = Alignment.TopCenter,
     ) {
-        if (showPreview) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 680.dp)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp),
-            ) {
-                ThemePreviewCard(
-                    settings = settings,
-                    strings = strings,
-                )
-                Spacer(Modifier.height(10.dp))
-                if (scrollState.value > 0) {
+        val pinPreview = showPreview && maxHeight >= 420.dp
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (pinPreview) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 680.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 8.dp),
+                ) {
+                    ThemePreviewCard(
+                        settings = settings,
+                        strings = strings,
+                    )
+                    Spacer(Modifier.height(10.dp))
                     HorizontalDivider(
+                        modifier = Modifier.alpha(dividerAlpha),
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                     )
                 }
             }
-        }
 
-        Column(
-            modifier = Modifier
-                .widthIn(max = 680.dp)
-                .weight(1f, fill = false)
-                .fillMaxWidth()
-                .verticalScroll(scrollState)
-                .padding(contentPadding),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            ExpressiveSettingGroup(title = strings.sectionAppearance) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = expressiveGroupItemShape(0, 4),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = strings.themeModeTitle,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        ThemeSelector(
-                            modifier = Modifier.fillMaxWidth(),
-                            settings = settings,
-                            strings = strings,
-                        )
-                    }
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 680.dp)
+                    .weight(1f, fill = false)
+                    .fillMaxWidth()
+                    .verticalScroll(scrollState)
+                    .padding(contentPadding),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                if (showPreview && !pinPreview) {
+                    ThemePreviewCard(
+                        settings = settings,
+                        strings = strings,
+                    )
                 }
-                DynamicColorToggle(
-                    shape = expressiveGroupItemShape(1, 4),
+
+                ExpressiveSettingGroup(title = strings.sectionAppearance) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = expressiveGroupItemShape(0, 4),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = strings.themeModeTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            ThemeSelector(
+                                modifier = Modifier.fillMaxWidth(),
+                                settings = settings,
+                                strings = strings,
+                            )
+                        }
+                    }
+                    DynamicColorToggle(
+                        shape = expressiveGroupItemShape(1, 4),
+                        settings = settings,
+                        strings = strings,
+                    )
+                    AmoledToggle(
+                        shape = expressiveGroupItemShape(2, 4),
+                        settings = settings,
+                        strings = strings,
+                    )
+                    ThemeAnimationToggle(
+                        shape = expressiveGroupItemShape(3, 4),
+                        settings = settings,
+                        strings = strings,
+                    )
+                }
+
+                ExpressiveSettingGroup(title = strings.sectionColors) {
+                    SeedColorSelector(
+                        shape = RoundedCornerShape(ExpressiveOuterCorner),
+                        settings = settings,
+                        strings = strings,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    ColorOverridesSection(
+                        settings = settings,
+                        strings = strings,
+                    )
+                }
+
+                ExpressiveSettingGroup(title = strings.sectionExpressive) {
+                    PaletteStyleSelector(
+                        shape = expressiveGroupItemShape(0, 3),
+                        settings = settings,
+                        strings = strings,
+                    )
+                    ContrastLevelSelector(
+                        shape = expressiveGroupItemShape(1, 3),
+                        settings = settings,
+                        strings = strings,
+                    )
+                    ColorSpecSelector(
+                        shape = expressiveGroupItemShape(2, 3),
+                        settings = settings,
+                        strings = strings,
+                    )
+                }
+
+                ResetThemeButton(
                     settings = settings,
                     strings = strings,
                 )
-                AmoledToggle(
-                    shape = expressiveGroupItemShape(2, 4),
-                    settings = settings,
-                    strings = strings,
-                )
-                ThemeAnimationToggle(
-                    shape = expressiveGroupItemShape(3, 4),
-                    settings = settings,
-                    strings = strings,
-                )
+
+                Spacer(Modifier.height(12.dp))
             }
-
-            ExpressiveSettingGroup(title = strings.sectionColors) {
-                SeedColorSelector(
-                    shape = RoundedCornerShape(ExpressiveOuterCorner),
-                    settings = settings,
-                    strings = strings,
-                )
-                Spacer(Modifier.height(4.dp))
-                ColorOverridesSection(
-                    settings = settings,
-                    strings = strings,
-                )
-            }
-
-            ExpressiveSettingGroup(title = strings.sectionExpressive) {
-                PaletteStyleSelector(
-                    shape = expressiveGroupItemShape(0, 3),
-                    settings = settings,
-                    strings = strings,
-                )
-                ContrastLevelSelector(
-                    shape = expressiveGroupItemShape(1, 3),
-                    settings = settings,
-                    strings = strings,
-                )
-                ColorSpecSelector(
-                    shape = expressiveGroupItemShape(2, 3),
-                    settings = settings,
-                    strings = strings,
-                )
-            }
-
-            ResetThemeButton(
-                settings = settings,
-                strings = strings,
-            )
-
-            Spacer(Modifier.height(12.dp))
         }
     }
 }
