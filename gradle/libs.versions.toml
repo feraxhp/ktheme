@@ -11,6 +11,7 @@ multiplatformSettings = "1.3.0"
 androidx-activityCompose = "1.12.0"
 materialKolor = "4.1.1"
 colorpicker = "1.1.3"
+navigationevent = "1.1.0"
 
 [libraries]
 
@@ -29,6 +30,7 @@ androidx-activityCompose = { module = "androidx.activity:activity-compose", vers
 ui-tooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "compose-multiplatform" }
 materialKolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
 colorpicker = { module = "com.github.skydoves:colorpicker-compose", version.ref = "colorpicker" }
+navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 
 [plugins]
 
