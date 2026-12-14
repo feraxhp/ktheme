@@ -47,6 +47,8 @@ import com.feraxhp.ktheme.components.common.ExpressiveSettingGroup
 import com.feraxhp.ktheme.components.common.ExpressiveSettingRow
 import com.feraxhp.ktheme.components.theme.SeedColorPicker
 import com.feraxhp.ktheme.components.theme.ThemeSelector
+import com.feraxhp.ktheme.colors.LocalSemanticColors
+import com.feraxhp.ktheme.colors.ColorRole
 import com.feraxhp.ktheme.icons.theme.ChevronRight
 import com.feraxhp.ktheme.icons.theme.Sliders
 import com.feraxhp.ktheme.icons.ThemeIcons
@@ -208,8 +210,59 @@ private fun SampleHomeScreen(
                     )
                 }
 
+                ExpressiveSettingGroup(
+                    title = "Harmonized Semantic Roles",
+                    subtitle = "Automatically blended with the active seed color",
+                ) {
+                    val semantic = LocalSemanticColors.current
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        SemanticPill(
+                            label = "Success",
+                            role = semantic.success,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SemanticPill(
+                            label = "Warning",
+                            role = semantic.warning,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SemanticPill(
+                            label = "Info",
+                            role = semantic.info,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+
                 Spacer(Modifier.height(12.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun SemanticPill(
+    label: String,
+    role: ColorRole,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = role.container,
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = role.onContainer,
+            )
         }
     }
 }

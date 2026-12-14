@@ -52,6 +52,7 @@ data class ThemeSettingsStrings(
     val overrideActiveLabel: String = "Custom",
     val resetRoleAction: String = "Reset to auto",
 
+    val primaryColorTitle: String = "Primary",
     val secondaryColorTitle: String = "Secondary",
     val tertiaryColorTitle: String = "Tertiary",
     val neutralColorTitle: String = "Neutral",
@@ -60,6 +61,8 @@ data class ThemeSettingsStrings(
 
     val paletteStyleTitle: String = "Palette Style",
     val paletteStyleSubtitle: String = "Harmonic algorithm used to build tonal palettes",
+    val cmfTertiarySeedTitle: String = "CMF Secondary Seed",
+    val cmfTertiarySeedSubtitle: String = "Optional second seed for tertiary & error palettes",
 
     val contrastTitle: String = "Contrast Level",
     val contrastSubtitle: String = "Adjust foreground and surface separation",
@@ -70,9 +73,16 @@ data class ThemeSettingsStrings(
 
     val colorSpecTitle: String = "Color Specification",
     val colorSpecSubtitle: String = "Material Design color token algorithm",
+    val colorSpecCmfNote: String = "CMF always uses the 2026 specification",
     val colorSpecDefault: String = "Auto",
     val colorSpec2021: String = "2021",
     val colorSpec2025: String = "2025",
+    val colorSpec2026: String = "2026",
+
+    val platformTitle: String = "Target Platform",
+    val platformSubtitle: String = "Surface tones and contrast curves for phone or watch",
+    val platformPhone: String = "Phone",
+    val platformWatch: String = "Watch",
 
     val resetAllTitle: String = "Reset to Defaults",
     val resetAllSubtitle: String = "Restore all theme settings to initial values",
@@ -92,12 +102,19 @@ data class ThemeSettingsStrings(
         PaletteStyles.Monochrome -> "Monochrome"
         PaletteStyles.Fidelity   -> "Fidelity"
         PaletteStyles.Content    -> "Content"
+        PaletteStyles.Cmf        -> "CMF"
     }
 
     fun specLabel(spec: Spec): String = when (spec) {
         Spec.Default   -> colorSpecDefault
         Spec.SPEC_2021 -> colorSpec2021
         Spec.SPEC_2025 -> colorSpec2025
+        Spec.SPEC_2026 -> colorSpec2026
+    }
+
+    fun platformLabel(platform: ThemePlatform): String = when (platform) {
+        ThemePlatform.Phone -> platformPhone
+        ThemePlatform.Watch -> platformWatch
     }
 }
 

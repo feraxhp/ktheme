@@ -11,6 +11,7 @@ import com.russhwolf.settings.Settings
 import com.materialkolor.Contrast
 
 import com.feraxhp.ktheme.settings.DEFAULT_SEED_COLOR
+import com.feraxhp.ktheme.settings.ThemePlatform
 import com.feraxhp.ktheme.settings.SavableTypes
 import com.feraxhp.ktheme.settings.SettingKey
 import com.feraxhp.ktheme.settings.Tsettings
@@ -32,17 +33,20 @@ class DynamicThemeSettings(
     private val defaultSeedColor = normalizeSeedColor(baseColor)
 
     val seedColor       get() = _settings.getFlow(SettingKey.seedColor)
+    val primary         get() = _settings.getFlow(SettingKey.primary)
     val secondary       get() = _settings.getFlow(SettingKey.secondary)
     val tertiary        get() = _settings.getFlow(SettingKey.tertiary)
     val neutral         get() = _settings.getFlow(SettingKey.neutral)
     val neutralVariant  get() = _settings.getFlow(SettingKey.neutralVariant)
     val error           get() = _settings.getFlow(SettingKey.error)
+    val cmfTertiarySeed get() = _settings.getFlow(SettingKey.cmfTertiarySeed)
     val theme           get() = _settings.getFlow(SettingKey.theme)
     val useDynamicColor get() = _settings.getFlow(SettingKey.useDynamicColor)
     val useAmoled       get() = _settings.getFlow(SettingKey.useAmoled)
     val style           get() = _settings.getFlow(SettingKey.style)
     val contrastLevel   get() = _settings.getFlow(SettingKey.contrastLevel)
     val colorSpec       get() = _settings.getFlow(SettingKey.spec)
+    val platform        get() = _settings.getFlow(SettingKey.platform)
     val hasAnimation    get() = _settings.getFlow(SettingKey.hasAnimation)
 
     init {
@@ -71,6 +75,11 @@ class DynamicThemeSettings(
                     (stateFlow as MutableStateFlow<Spec>).value = parsed
                 }
 
+                settingKey is SettingKey.platform && value is String -> {
+                    val parsed = runCatching { ThemePlatform.valueOf(value) }.getOrDefault(ThemePlatform.Default)
+                    (stateFlow as MutableStateFlow<ThemePlatform>).value = parsed
+                }
+
                 value != null -> {
                     (stateFlow as MutableStateFlow<Any?>).value = value
                 }
@@ -79,17 +88,20 @@ class DynamicThemeSettings(
     }
 
     fun setSeedColor(value: Color, onComplete: () -> Unit = {})             = updateConfig(SettingKey.seedColor, value, onComplete)
+    fun setPrimaryColor(value: Color?, onComplete: () -> Unit = {})         = updateConfig(SettingKey.primary, value, onComplete)
     fun setSecondaryColor(value: Color?, onComplete: () -> Unit = {})       = updateConfig(SettingKey.secondary, value, onComplete)
     fun setTertiaryColor(value: Color?, onComplete: () -> Unit = {})        = updateConfig(SettingKey.tertiary, value, onComplete)
     fun setNeutralColor(value: Color?, onComplete: () -> Unit = {})         = updateConfig(SettingKey.neutral, value, onComplete)
     fun setNeutralVariantColor(value: Color?, onComplete: () -> Unit = {})  = updateConfig(SettingKey.neutralVariant, value, onComplete)
     fun setErrorColor(value: Color?, onComplete: () -> Unit = {})           = updateConfig(SettingKey.error, value, onComplete)
+    fun setCmfTertiarySeed(value: Color?, onComplete: () -> Unit = {})      = updateConfig(SettingKey.cmfTertiarySeed, value, onComplete)
     fun setTheme(value: Boolean?, onComplete: () -> Unit = {})              = updateConfig(SettingKey.theme, value, onComplete)
     fun setUseDynamicColor(value: Boolean, onComplete: () -> Unit = {})     = updateConfig(SettingKey.useDynamicColor, value, onComplete)
     fun setUseAmoled(value: Boolean, onComplete: () -> Unit = {})           = updateConfig(SettingKey.useAmoled, value, onComplete)
     fun setStyle(value: PaletteStyles, onComplete: () -> Unit = {})         = updateConfig(SettingKey.style, value, onComplete)
     fun setContrastLevel(value: Double, onComplete: () -> Unit = {})        = updateConfig(SettingKey.contrastLevel, value, onComplete)
     fun setColorSpec(value: Spec, onComplete: () -> Unit = {})              = updateConfig(SettingKey.spec, value, onComplete)
+    fun setPlatform(value: ThemePlatform, onComplete: () -> Unit = {})      = updateConfig(SettingKey.platform, value, onComplete)
     fun setHasAnimation(value: Boolean, onComplete: () -> Unit = {})        = updateConfig(SettingKey.hasAnimation, value, onComplete)
 
     /**
@@ -98,17 +110,20 @@ class DynamicThemeSettings(
     fun resetToDefaults(onComplete: () -> Unit = {}) {
         val updates: List<Pair<SettingKey<*>, Any?>> = listOf(
             SettingKey.seedColor       to defaultSeedColor,
+            SettingKey.primary         to null,
             SettingKey.secondary       to null,
             SettingKey.tertiary        to null,
             SettingKey.neutral         to null,
             SettingKey.neutralVariant  to null,
             SettingKey.error           to null,
+            SettingKey.cmfTertiarySeed to null,
             SettingKey.theme           to null,
             SettingKey.useDynamicColor to true,
             SettingKey.useAmoled       to false,
             SettingKey.style           to PaletteStyles.TonalSpot,
             SettingKey.contrastLevel   to Contrast.Default.value,
             SettingKey.spec            to Spec.Default,
+            SettingKey.platform        to ThemePlatform.Default,
             SettingKey.hasAnimation    to true,
         )
 

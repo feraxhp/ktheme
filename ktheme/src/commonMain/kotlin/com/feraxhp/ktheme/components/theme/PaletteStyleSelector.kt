@@ -15,8 +15,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.Surface
@@ -29,8 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 
-import com.materialkolor.rememberDynamicColorScheme
+import com.materialkolor.material3.rememberDynamicColorScheme
 
+import com.feraxhp.ktheme.components.common.ExpressiveInnerCorner
 import com.feraxhp.ktheme.components.common.ExpressiveOuterCorner
 import com.feraxhp.ktheme.settings.LocalThemeSettingsStrings
 import com.feraxhp.ktheme.settings.ThemeSettingsStrings
@@ -44,6 +51,9 @@ import com.feraxhp.ktheme.PaletteStyles
 
 /**
  * Expressive palette-style selector rendering a live 3-color preview cluster for each [PaletteStyles].
+ *
+ * When [PaletteStyles.Cmf] is active, expands an inline [CmfTertiarySeedPicker] to configure the
+ * optional second seed color used by the 2026 CMF scheme.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -55,8 +65,10 @@ fun PaletteStyleSelector(
 ) {
     val activeStyle by settings.style.collectAsState()
     val seedColor by settings.seedColor.collectAsState()
+    val cmfTertiarySeed by settings.cmfTertiarySeed.collectAsState()
     val useDynamicColor by settings.useDynamicColor.collectAsState()
     val colorSpec by settings.colorSpec.collectAsState()
+    val platform by settings.platform.collectAsState()
     val isDark by LocalThemeIsDark.current
 
     val dynamicScheme = if (useDynamicColor && LocalDynamicColorSupported.current) {
@@ -95,8 +107,9 @@ fun PaletteStyleSelector(
                     val previewScheme = rememberDynamicColorScheme(
                         seedColor   = effectiveSeed,
                         isDark      = isDark,
-                        style       = paletteStyle.paletteStyle,
+                        style       = paletteStyle.toPaletteStyle(cmfTertiarySeed),
                         specVersion = colorSpec.spec,
+                        platform    = platform.platform,
                     )
                     val checked = paletteStyle == activeStyle
 
@@ -128,6 +141,52 @@ fun PaletteStyleSelector(
                     }
                 }
             }
+
+            AnimatedVisibility(
+                visible = activeStyle == PaletteStyles.Cmf,
+                enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(),
+                exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeOut(),
+            ) {
+                Column(modifier = Modifier.padding(top = 14.dp)) {
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = strings.cmfTertiarySeedSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    CmfTertiarySeedPicker(
+                        shape = RoundedCornerShape(ExpressiveInnerCorner * 2),
+                        settings = settings,
+                        strings = strings,
+                    )
+                }
+            }
         }
     }
+}
+
+/**
+ * Standalone picker row for the optional secondary seed color used by [PaletteStyles.Cmf].
+ */
+@Composable
+fun CmfTertiarySeedPicker(
+    modifier: Modifier = Modifier,
+    shape: RoundedCornerShape = RoundedCornerShape(ExpressiveOuterCorner),
+    settings: DynamicThemeSettings = LocalThemeSettings.current,
+    strings: ThemeSettingsStrings = LocalThemeSettingsStrings.current,
+) {
+    val cmfTertiarySeed by settings.cmfTertiarySeed.collectAsState()
+    ColorRoleOverrideRow(
+        title = strings.cmfTertiarySeedTitle,
+        overrideColor = cmfTertiarySeed,
+        effectiveColor = MaterialTheme.colorScheme.tertiary,
+        onColorChange = { settings.setCmfTertiarySeed(it) },
+        modifier = modifier,
+        shape = shape,
+        strings = strings,
+    )
 }

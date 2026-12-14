@@ -142,6 +142,25 @@ fun ColorRoleOverrideRow(
 }
 
 @Composable
+fun PrimaryColorPicker(
+    modifier: Modifier = Modifier,
+    shape: RoundedCornerShape = RoundedCornerShape(ExpressiveOuterCorner),
+    settings: DynamicThemeSettings = LocalThemeSettings.current,
+    strings: ThemeSettingsStrings = LocalThemeSettingsStrings.current,
+) {
+    val primary by settings.primary.collectAsState()
+    ColorRoleOverrideRow(
+        title = strings.primaryColorTitle,
+        overrideColor = primary,
+        effectiveColor = MaterialTheme.colorScheme.primary,
+        onColorChange = { settings.setPrimaryColor(it) },
+        modifier = modifier,
+        shape = shape,
+        strings = strings,
+    )
+}
+
+@Composable
 fun SecondaryColorPicker(
     modifier: Modifier = Modifier,
     shape: RoundedCornerShape = RoundedCornerShape(ExpressiveOuterCorner),
@@ -237,7 +256,7 @@ fun ErrorColorPicker(
 }
 
 /**
- * Collapsible expressive card grouping all 5 optional Material role color overrides.
+ * Collapsible expressive card grouping all 6 optional Material role color overrides.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -248,13 +267,14 @@ fun ColorOverridesSection(
     strings: ThemeSettingsStrings = LocalThemeSettingsStrings.current,
 ) {
     var expanded by remember { mutableStateOf(initiallyExpanded) }
+    val primary by settings.primary.collectAsState()
     val secondary by settings.secondary.collectAsState()
     val tertiary by settings.tertiary.collectAsState()
     val neutral by settings.neutral.collectAsState()
     val neutralVariant by settings.neutralVariant.collectAsState()
     val error by settings.error.collectAsState()
 
-    val overrideCount = listOf(secondary, tertiary, neutral, neutralVariant, error).count { it != null }
+    val overrideCount = listOf(primary, secondary, tertiary, neutral, neutralVariant, error).count { it != null }
     val chevronRotation by animateFloatAsState(
         targetValue = if (expanded) 90f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
@@ -269,7 +289,7 @@ fun ColorOverridesSection(
             subtitle = strings.overridesSubtitle,
             icon = ThemeIcons.Palette,
             active = expanded || overrideCount > 0,
-            shape = if (expanded) expressiveGroupItemShape(0, 6) else RoundedCornerShape(ExpressiveOuterCorner),
+            shape = if (expanded) expressiveGroupItemShape(0, 7) else RoundedCornerShape(ExpressiveOuterCorner),
             onClick = { expanded = !expanded },
             trailing = {
                 Row(
@@ -299,11 +319,12 @@ fun ColorOverridesSection(
             exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeOut(),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                SecondaryColorPicker(shape = expressiveGroupItemShape(1, 6), settings = settings, strings = strings)
-                TertiaryColorPicker(shape = expressiveGroupItemShape(2, 6), settings = settings, strings = strings)
-                NeutralColorPicker(shape = expressiveGroupItemShape(3, 6), settings = settings, strings = strings)
-                NeutralVariantColorPicker(shape = expressiveGroupItemShape(4, 6), settings = settings, strings = strings)
-                ErrorColorPicker(shape = expressiveGroupItemShape(5, 6), settings = settings, strings = strings)
+                PrimaryColorPicker(shape = expressiveGroupItemShape(1, 7), settings = settings, strings = strings)
+                SecondaryColorPicker(shape = expressiveGroupItemShape(2, 7), settings = settings, strings = strings)
+                TertiaryColorPicker(shape = expressiveGroupItemShape(3, 7), settings = settings, strings = strings)
+                NeutralColorPicker(shape = expressiveGroupItemShape(4, 7), settings = settings, strings = strings)
+                NeutralVariantColorPicker(shape = expressiveGroupItemShape(5, 7), settings = settings, strings = strings)
+                ErrorColorPicker(shape = expressiveGroupItemShape(6, 7), settings = settings, strings = strings)
             }
         }
     }

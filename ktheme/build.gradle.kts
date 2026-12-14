@@ -12,7 +12,11 @@ plugins {
 }
 
 kotlin {
-    androidTarget {
+    android {
+        namespace  = "com.feraxhp.ktheme"
+        compileSdk = 37
+        minSdk     = 23
+
         compilerOptions { jvmTarget = JvmTarget.JVM_17 }
     }
 
@@ -34,7 +38,8 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.napier)
             implementation(libs.multiplatformSettings)
-            implementation(libs.materialKolor)
+            api(libs.materialKolor.material3)
+            api(libs.materialKolor.palette)
             implementation(libs.colorpicker)
         }
 
@@ -46,7 +51,6 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.ui.tooling)
             implementation(libs.androidx.activityCompose)
-            implementation(libs.kotlinx.coroutines.android)
             implementation(libs.kotlinx.coroutines.android)
         }
 
@@ -65,18 +69,6 @@ kotlin {
         }
     }
 
-}
-
-android {
-    namespace = "com.feraxhp.ktheme"
-    compileSdk = 36
-    defaultConfig {
-        minSdk = 23
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }
 
 //Publishing your Kotlin Multiplatform library to Maven Central
