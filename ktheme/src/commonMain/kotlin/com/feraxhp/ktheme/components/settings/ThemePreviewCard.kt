@@ -32,9 +32,12 @@ import androidx.compose.ui.unit.dp
 import com.feraxhp.ktheme.components.common.ExpressiveOuterCorner
 import com.feraxhp.ktheme.settings.LocalThemeSettingsStrings
 import com.feraxhp.ktheme.settings.ThemeSettingsStrings
+import com.feraxhp.ktheme.settings.ThemePlatform
+import com.feraxhp.ktheme.settings.Spec
 import com.feraxhp.ktheme.DynamicThemeSettings
 import com.feraxhp.ktheme.LocalThemeSettings
 import com.feraxhp.ktheme.LocalThemeIsDark
+import com.feraxhp.ktheme.PaletteStyles
 
 
 /**
@@ -50,6 +53,7 @@ fun ThemePreviewCard(
     val style by settings.style.collectAsState()
     val useAmoled by settings.useAmoled.collectAsState()
     val colorSpec by settings.colorSpec.collectAsState()
+    val platform by settings.platform.collectAsState()
     val isDark by LocalThemeIsDark.current
 
     val modeLabel = when {
@@ -113,9 +117,13 @@ fun ThemePreviewCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                val displayedSpec = if (style == PaletteStyles.Cmf) Spec.SPEC_2026 else colorSpec
                 PreviewChip(modeLabel)
                 PreviewChip(strings.styleLabel(style))
-                PreviewChip(strings.specLabel(colorSpec))
+                PreviewChip(strings.specLabel(displayedSpec))
+                if (platform == ThemePlatform.Watch) {
+                    PreviewChip(strings.platformLabel(platform))
+                }
             }
 
             Spacer(Modifier.height(14.dp))

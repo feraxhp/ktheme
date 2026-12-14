@@ -42,6 +42,7 @@ import com.feraxhp.ktheme.components.theme.PaletteStyleSelector
 import com.feraxhp.ktheme.components.theme.DynamicColorToggle
 import com.feraxhp.ktheme.components.theme.ColorSpecSelector
 import com.feraxhp.ktheme.components.theme.SeedColorSelector
+import com.feraxhp.ktheme.components.theme.PlatformSelector
 import com.feraxhp.ktheme.components.theme.ResetThemeButton
 import com.feraxhp.ktheme.components.theme.ThemeSelector
 import com.feraxhp.ktheme.components.theme.AmoledToggle
@@ -237,17 +238,22 @@ fun ThemeSettingsContent(
 
                 ExpressiveSettingGroup(title = strings.sectionExpressive) {
                     PaletteStyleSelector(
-                        shape = expressiveGroupItemShape(0, 3),
+                        shape = expressiveGroupItemShape(0, 4),
                         settings = settings,
                         strings = strings,
                     )
                     ContrastLevelSelector(
-                        shape = expressiveGroupItemShape(1, 3),
+                        shape = expressiveGroupItemShape(1, 4),
                         settings = settings,
                         strings = strings,
                     )
                     ColorSpecSelector(
-                        shape = expressiveGroupItemShape(2, 3),
+                        shape = expressiveGroupItemShape(2, 4),
+                        settings = settings,
+                        strings = strings,
+                    )
+                    PlatformSelector(
+                        shape = expressiveGroupItemShape(3, 4),
                         settings = settings,
                         strings = strings,
                     )

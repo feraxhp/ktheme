@@ -11,7 +11,11 @@ plugins {
 }
 
 kotlin {
-    androidTarget {
+    android {
+        namespace  = "com.feraxhp.ktheme.sharedUI"
+        compileSdk = 37
+        minSdk     = 23
+
         compilerOptions { jvmTarget = JvmTarget.JVM_17 }
     }
     jvm {
@@ -37,16 +41,5 @@ kotlin {
             baseName = "ComposeApp"
             isStatic = true
         }
-    }
-}
-android {
-    namespace = "com.feraxhp.ktheme.sharedUI"
-    compileSdk = 36
-    defaultConfig {
-        minSdk = 23
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
     }
 }

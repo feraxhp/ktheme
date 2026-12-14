@@ -1,15 +1,17 @@
 package com.feraxhp.ktheme
 
+import androidx.compose.ui.graphics.Color
+
+import com.materialkolor.dynamiccolor.Variant
 import com.materialkolor.PaletteStyle
-import com.materialkolor.scheme.Variant
+
 
 /**
  * The style of the palette to generate.
  *
- * Mapped to [Variant] in the Material Design guidelines.
- * This is based on com.materialkolor.PaletteStyle
+ * Mapped to [Variant] in the Material Design guidelines and backed by [PaletteStyle].
  */
-enum class PaletteStyles(val paletteStyle: PaletteStyle){
+enum class PaletteStyles(val paletteStyle: PaletteStyle) {
     /**
      * A calm theme, sedated colors that aren't particularly chromatic.
      */
@@ -70,4 +72,21 @@ enum class PaletteStyles(val paletteStyle: PaletteStyle){
      * appearance.
      */
     Content(PaletteStyle.Content),
+
+    /**
+     * A theme using the 2026 spec's CMF (Color, Material, Finish) variant.
+     *
+     * Supports an optional secondary seed color via [toPaletteStyle] for the tertiary palette
+     * and error hue, and always produces a `SPEC_2026` scheme.
+     */
+    Cmf(PaletteStyle.Cmf());
+
+    /**
+     * Resolves the underlying MaterialKolor [PaletteStyle], attaching [tertiarySeedColor]
+     * when this entry is [Cmf].
+     */
+    fun toPaletteStyle(tertiarySeedColor: Color? = null): PaletteStyle = when (this) {
+        Cmf  -> PaletteStyle.Cmf(tertiarySeedColor)
+        else -> paletteStyle
+    }
 }

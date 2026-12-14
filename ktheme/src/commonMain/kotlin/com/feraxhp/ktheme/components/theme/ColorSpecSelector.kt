@@ -17,8 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 import com.feraxhp.ktheme.components.common.ExpressiveOuterCorner
@@ -26,6 +26,7 @@ import com.feraxhp.ktheme.settings.LocalThemeSettingsStrings
 import com.feraxhp.ktheme.settings.ThemeSettingsStrings
 import com.feraxhp.ktheme.DynamicThemeSettings
 import com.feraxhp.ktheme.LocalThemeSettings
+import com.feraxhp.ktheme.PaletteStyles
 import com.feraxhp.ktheme.settings.Spec
 
 
@@ -41,7 +42,9 @@ fun ColorSpecSelector(
     strings: ThemeSettingsStrings = LocalThemeSettingsStrings.current,
 ) {
     val activeSpec by settings.colorSpec.collectAsState()
-    val specs = listOf(Spec.Default, Spec.SPEC_2021, Spec.SPEC_2025)
+    val activeStyle by settings.style.collectAsState()
+    val cmfActive = activeStyle == PaletteStyles.Cmf
+    val specs = listOf(Spec.Default, Spec.SPEC_2021, Spec.SPEC_2025, Spec.SPEC_2026)
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -56,9 +59,9 @@ fun ColorSpecSelector(
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = strings.colorSpecSubtitle,
+                text = if (cmfActive) strings.colorSpecCmfNote else strings.colorSpecSubtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (cmfActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Spacer(Modifier.height(14.dp))
@@ -73,9 +76,11 @@ fun ColorSpecSelector(
                         specs.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                         else            -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                     }
+                    val checked = if (cmfActive) spec == Spec.SPEC_2026 else spec == activeSpec
 
                     ToggleButton(
-                        checked = spec == activeSpec,
+                        checked = checked,
+                        enabled = !cmfActive,
                         onCheckedChange = { if (it) settings.setColorSpec(spec) },
                         shapes = buttonShapes,
                         modifier = Modifier.weight(1f),
